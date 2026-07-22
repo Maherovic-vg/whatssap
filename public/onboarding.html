@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Onboarding | WhatsApp Bot System</title>
+    <style>
+        :root {
+            --brand-1: #9CB080;
+            --brand-2: #618764;
+            --brand-3: #2B5748;
+            --brand-4: #273338;
+            --bg: #f8fafc;
+            --text: #334155;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        h1 {
+            color: var(--brand-3);
+            border-bottom: 2px solid var(--brand-1);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        h2 {
+            color: var(--brand-2);
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            background: var(--brand-1);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #db2777;
+        }
+        pre {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            line-height: 1.4;
+        }
+        .schema-box {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--brand-3);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            background: #fdfdfd;
+        }
+        .schema-title {
+            font-weight: bold;
+            color: var(--brand-4);
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 Developer Onboarding</h1>
+    <p>Welcome to the WhatsApp Bot System frontend/backend repository. This document outlines the recently implemented features, instructions on running the project, and a breakdown of the database schema.</p>
+
+    <h2>✨ Implemented Features</h2>
+    <ul>
+        <li><span class="badge">Security</span> <strong>Multi-Tenant Architecture:</strong> The entire database and API layer strictly enforces scoping via the JWT token's <code>userId</code>. Users cannot access other tenants' stores, categories, or products.</li>
+        <li><span class="badge">Security</span> <strong>Dual-Auth API:</strong> The centralized <code>src/helpers/auth.js</code> (<code>getUserFromToken()</code>) utilizes the <strong><code>jsonwebtoken</code></strong> package to validate both HTTP-only browser cookies and <code>Authorization: Bearer</code> headers (for external integrations or Postman).</li>
+        <li><span class="badge">Security</span> <strong>Next.js Proxy:</strong> A global <code>src/proxy.js</code> strictly protects all <code>/dashboard/*</code> routes from unauthenticated access by redirecting to <code>/login</code>.</li>
+        <li><span class="badge">UI/UX</span> <strong>Local Image Uploads:</strong> A robust <code>/api/upload</code> endpoint processes <code>multipart/form-data</code> and saves physical files to <code>/public/uploads</code>.</li>
+        <li><span class="badge">UI/UX</span> <strong>Advanced Product Variations:</strong> A complex UI builder allowing dynamic Size, Color, Stock, SKU, overriding Prices, and dedicated variant image previews inside the products modal.</li>
+        <li><span class="badge">UI/UX</span> <strong>Global Animated Search:</strong> A header search bar utilizing fuzzy search across active layouts, featuring an elevated z-index overlay and instant click-to-navigate functionality without background blur.</li>
+        <li><span class="badge">UI/UX</span> <strong>Smart Pagination:</strong> TanStack Table implementations with conditional pagination controls (auto-hide under 10 rows).</li>
+    </ul>
+
+    <h2>⚙️ How to Run Locally</h2>
+    <p>Follow these steps to spin up the local development environment:</p>
+    
+    <ol>
+        <li><strong>Install Dependencies</strong>
+            <pre><code>npm install</code></pre>
+        </li>
+        <li><strong>Environment Variables</strong>
+            <p>Duplicate <code>.env.example</code> to <code>.env</code> and configure your credentials. The two most critical variables are:</p>
+            <pre><code>DATABASE_URL="postgresql://postgres.yxzkgzcogwzjbenjsids:Nv7drZTfzH5YN8Lp@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
+JWT_SECRET="whatssapbot_super_secret_key_123"</code></pre>
+        </li>
+        <li><strong>Database Sync & Client Generation</strong>
+            <p>To safely push the Prisma schema to the database and generate the TS/JS client:</p>
+            <pre><code>npx prisma db push
+npx prisma generate</code></pre>
+            <p><em>Note: If you run into severe caching issues where Next.js remembers old schemas, run <code>npx prisma db push --force-reset</code> (WARNING: Drops all data).</em></p>
+        </li>
+        <li><strong>Start Development Server</strong>
+            <pre><code>npm run dev</code></pre>
+            <p>Access the app at <a href="http://localhost:3000">http://localhost:3000</a>.</p>
+        </li>
+    </ol>
+
+    <h2>🗄️ Database Schema Overview</h2>
+    <p>The backend uses PostgreSQL managed by <strong>Prisma</strong>. Below is the simplified structure of the <code>public</code> schema:</p>
+
+    <div class="schema-box">
+        <div class="schema-title">👤 Authentication & Users</div>
+        <p><strong>Role:</strong> Stores standard roles (<code>admin</code>, <code>tenant</code>).</p>
+        <p><strong>User:</strong> Stores authentication credentials, contact info, and ties directly to <code>Store</code>, <code>Category</code>, and <code>Product</code>. Represents the tenant.</p>
+    </div>
+
+    <div class="schema-box">
+        <div class="schema-title">🏪 Store Configuration</div>
+        <p><strong>Store:</strong> Contains a 1-to-1 relationship with <code>User</code>. Holds the brand identity (name, logoUrl), contact details, social media JSON, opening hours, and currency preference.</p>
+    </div>
+
+    <div class="schema-box">
+        <div class="schema-title">📦 Inventory & Catalog</div>
+        <p><strong>Category:</strong> The top-level grouping for products. Must be unique by <code>[userId, name]</code>.</p>
+        <p><strong>Product:</strong> The base item containing the generic name, description, category relation, base price, and primary image.</p>
+        <p><strong>ProductVariant:</strong> Represents the specific sellable item. Links to the parent Product. Contains dynamic <code>attributes</code> JSON (e.g. Size, Color), a unique SKU, individual stock count, optional variant image, and an override price.</p>
+    </div>
+
+    <div class="schema-box">
+        <div class="schema-title">📈 History & Orders</div>
+        <p><strong>StockHistory:</strong> An audit log tracking changes to a variant's stock level over time.</p>
+        <p><strong>Order & OrderItem:</strong> Links sold variations back to customer orders.</p>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public"]
+}
+
+// -----------------------------------------------------------------------------
+// USER MANAGEMENT (Public Schema)
+// -----------------------------------------------------------------------------
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique // "admin", "tenant"
+  description String?
+  users       User[]
+
+  @@map("roles")
+  @@schema("public")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  roleId      String
+  role        Role     @relation(fields: [roleId], references: [id])
+  firstName   String   @map("first_name")
+  lastName    String   @map("last_name")
+  email       String   @unique
+  phoneNumber String?  @map("phone_number")
+  country     String?
+  city        String?
+  password    String
+  isActive    Boolean  @default(true) @map("is_active")
+  isVerified  Boolean  @default(true) @map("is_verified")
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  store       Store?
+  categories  Category[]
+  products    Product[]
+  deliveryTariffs DeliveryTariff[]
+  catalogues  Catalogue[]
+  botConfig   BotConfig?
+  whatsappSession WhatsAppSession?
+  botConversations BotConversation[]
+  orders      Order[]
+
+  @@map("users")
+  @@schema("public")
+}
+
+// -----------------------------------------------------------------------------
+// STORE MANAGEMENT (Demo Store Schema)
+// -----------------------------------------------------------------------------
+
+model Store {
+  id            String    @id @default(cuid())
+  userId        String    @unique @map("user_id")
+  
+  // 1. IDENTITÉ DE LA BOUTIQUE
+  name          String
+  description   String?
+  activity      String?
+  
+  // 2. IDENTITÉ VISUELLE
+  logoUrl       String?   @map("logo_url")
+  
+  // 3. INFORMATIONS DE CONTACT
+  phone         String?
+  email         String?
+  address       String?
+  city          String?
+  country       String?   @default("Maroc")
+  
+  // 4. RÉSEAUX SOCIAUX
+  socialMedia   Json?     @map("social_media")
+  
+  // 5. PRÉSENCE PHYSIQUE
+  hasPhysicalStore Boolean @default(true) @map("has_physical_store")
+  
+  // 6. HORAIRES D'OUVERTURE
+  openingHours  Json?     @map("opening_hours")
+  
+  // 7. JOURS DE FERMETURE EXCEPTIONNELLE
+  closingDays   Json?     @map("closing_days")
+  
+  // 8. CONFIGURATION COMMERCIALE
+  currency      String    @default("MAD")
+  
+  // 9. STATUT
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  // Relations
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([isActive])
+  @@index([city])
+  @@index([country])
+  @@map("stores")
+  @@schema("public")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  icon        String?
+  products    Product[]
+  
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("categories")
+  @@schema("public")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  basePrice   Float
+  imageUrl    String?  @map("image_url")
+  isActive    Boolean  @default(true)
+  variants    ProductVariant[]
+  
+  @@index([userId])
+  @@index([categoryId])
+  @@map("products")
+  @@schema("public")
+}
+
+model ProductVariant {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributes  Json     // { color: "Red", size: "M" }
+  image       String?
+  sku         String   @unique
+  stock       Int      @default(0)
+  price       Float?   // Override basePrice if set
+  
+  stockHistory StockHistory[]
+  orderItems   OrderItem[]
+  
+  @@index([productId])
+  @@map("product_variants")
+  @@schema("public")
+}
+
+model StockHistory {
+  id            String   @id @default(cuid())
+  variantId     String
+  variant       ProductVariant @relation(fields: [variantId], references: [id])
+  previousStock Int
+  newStock      Int
+  change        Int
+  reason        String?
+  orderId       String?
+  createdAt     DateTime @default(now())
+  
+  @@map("stock_history")
+  @@schema("public")
+}
+
+// Minimal models to satisfy relations in ProductVariant
+model Order {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerPhone   String   @map("customer_phone")
+  trackingNumber  String   @unique @map("tracking_number")
+  status          String   @default("PENDING CONFIRMATION")
+  shippingAddress String?  @map("shipping_address")
+  shippingCity    String?  @map("shipping_city")
+  totalAmount     Float?   @map("total_amount")
+  
+  orderItems      OrderItem[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([customerPhone])
+  @@map("orders")
+  @@schema("public")
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id])
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  quantity    Int
+
+  @@map("order_items")
+  @@schema("public")
+}
+
+model DeliveryTariff {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country   String
+  city      String
+  timing    String?
+  price     Float?
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId, country, city])
+  @@index([userId])
+  @@index([country])
+  @@map("delivery_tariffs")
+  @@schema("public")
+}
+
+model Catalogue {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   @default("My Catalogue")
+  layoutType  String   @default("grid")
+  bgColor     String   @default("#ffffff")
+  accentColor String   @default("#2B5748")
+  textColor   String   @default("#111827")
+  productIds  Json     // Array of product IDs ordered as added
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId])
+  @@map("catalogues")
+  @@schema("public")
+}
+
+model BotConfig {
+  id                    String   @id @default(cuid())
+  userId                String   @unique @map("user_id")
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  botName               String   @default("My WhatsApp Bot")
+  botLanguage           String   @default("en")
+  welcomeMessage        String?  @default("Hello! I am the virtual assistant for this store. How can I help you today?")
+  
+  // Permissions / Features
+  canSearchProducts     Boolean  @default(true)
+  canTakeOrders         Boolean  @default(false)
+  canSendCatalogue      Boolean  @default(true)
+  canSendStoreInfo      Boolean  @default(true)
+  canGetDeliveryTariffs Boolean  @default(true)
+  canTrackOrder         Boolean  @default(false)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  @@map("bot_configs")
+  @@schema("public")
+}
+
+model WhatsAppSession {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("DISCONNECTED") // "DISCONNECTED", "QR_READY", "CONNECTED"
+  data      Json?    // Baileys keys and creds
+  updatedAt DateTime @updatedAt
+  
+  @@map("whatsapp_sessions")
+  @@schema("public")
+}
+
+model BotConversation {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerPhone String   @map("customer_phone")
+  profilePicUrl String?  @map("profile_pic_url")
+  pushName      String?  @map("push_name")
+  
+  messages      BotMessage[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@unique([userId, customerPhone])
+  @@map("bot_conversations")
+  @@schema("public")
+}
+
+model BotMessage {
+  id             String   @id @default(cuid())
+  conversationId String   @map("conversation_id")
+  conversation   BotConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String   // "user", "assistant"
+  body           String
+  
+  timestamp      DateTime @default(now())
+  
+  @@index([conversationId])
+  @@map("bot_messages")
+  @@schema("public")
+}

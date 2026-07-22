@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp AI Bot Scenarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased py-12">
+
+    <div class="max-w-5xl mx-auto px-6">
+        
+        <div class="text-center mb-16">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-4">🤖 WhatsApp AI Bot Scenarios</h1>
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto">This document outlines the strict conversational paths and numeric menu system the Qwen3 AI uses to process customer messages securely.</p>
+        </div>
+
+        <!-- The Numeric Menu Concept -->
+        <section class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-12">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl">1</div>
+                <h2 class="text-2xl font-bold text-gray-900">The Numeric Menu (Greetings)</h2>
+            </div>
+            <p class="text-gray-600 mb-6">When a user says "Hello" or asks for help, the AI generates a dynamic menu based on the permissions toggled in your <b>Bot Config</b> database table.</p>
+            
+            <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                <p class="text-sm text-gray-500 font-semibold mb-2 uppercase tracking-wide">Example Bot Response:</p>
+                <div class="text-gray-800 font-medium">
+                    "Welcome to our store! I am your AI assistant. Please reply with a number to proceed:"<br><br>
+                    1. Search for a product<br>
+                    2. Request Catalogue<br>
+                    3. Check Delivery Tariffs & Order<br>
+                    4. Track an order<br>
+                    5. Store Location & Info
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Scenario 2 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">🛍️ Product Search (Option 1)</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "1" or "Do you have Airpods?"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200">
+                    <b>AI Action:</b> Extracts the product name, securely searches your Postgres database, and formats the exact price and stock availability into a friendly message. No hallucinated prices.
+                </div>
+            </div>
+
+            <!-- Scenario 3 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">📚 Request Catalogue (Option 2)</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "2" or "Send me the catalog"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200">
+                    <b>AI Action:</b> The AI tells the user the catalogue is on its way. The Baileys engine intercepts this intent and automatically uploads the physical PDF file to the WhatsApp chat.
+                </div>
+            </div>
+
+            <!-- Scenario 4 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">🚚 Delivery & Orders (Option 3)</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "3" or "I want to order to Casablanca"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200">
+                    <b>AI Action:</b> The AI fetches the Delivery Tariffs table. It strictly quotes the delivery price for Casablanca (e.g., 30 MAD) and asks for the full address to save into the Orders database.
+                </div>
+            </div>
+
+            <!-- Scenario 5 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">📦 Track Order (Option 4)</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "4" or "Where is my package?"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200">
+                    <b>AI Action:</b> The AI asks for the tracking number. Once provided, it queries the `orders` database table and returns the exact status (e.g., "Out for delivery").
+                </div>
+            </div>
+
+            <!-- Scenario 6 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">📍 Store Info (Option 5)</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "5" or "Where is your shop?"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200">
+                    <b>AI Action:</b> Queries the `Store` database table and cleanly formats the physical address, Google Maps link, and phone number.
+                </div>
+            </div>
+
+            <!-- Fallback -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                <h3 class="text-xl font-bold text-gray-900 mb-2">⚠️ Unknown / Fallback</h3>
+                <p class="text-gray-500 mb-4 text-sm">Customer says: "Write a poem" or "How to code?"</p>
+                <div class="bg-gray-50 p-4 rounded-xl text-sm border border-gray-200 text-red-700 bg-red-50">
+                    <b>AI Action:</b> The intent router returns UNKNOWN. The bot politely apologizes, stating it is only authorized for store inquiries and transfers them to a human agent.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
